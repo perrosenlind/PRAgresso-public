@@ -3376,7 +3376,9 @@
         window.addEventListener('resize', () => { fitWideAside(); fitWideGrid(); });
       }
       renderWideHeader(host, mode);
-      if (mode === 'rail') renderWideChips(host, main);
+      // A's chips follow the same setting as the summary panel, switched
+      // from the header's "Σ Delproj" button or the options page.
+      if (mode === 'rail' && settings.show_delproj_summary !== false) renderWideChips(host, main);
       else { const c = document.getElementById(WIDE_CHIPS_ID); if (c) c.remove(); }
       // Agresso sizes the grid's flex Beskrivningstext column from the
       // window on resize; nudge it once whenever the column it lives in
@@ -3912,7 +3914,7 @@
       host.insertBefore(hdr, host.firstChild);
     }
     const f = wideFacts();
-    const sig = mode + JSON.stringify(f);
+    const sig = mode + (settings.show_delproj_summary !== false ? 'S' : 's') + JSON.stringify(f);
     if (hdr.dataset.sig === sig) return;
     hdr.dataset.sig = sig;
     hdr.textContent = '';
@@ -3939,6 +3941,22 @@
       if (Number.isFinite(f.normal)) hdr.appendChild(line('Normaltimmar', fmtH(f.normal)));
       hdr.appendChild(line('Återstår', `${fmtH(f.left)} h`, true));
       if (f.adjusted) hdr.appendChild(el('span', 'pw-muted', `${f.adjusted} justerade`));
+    }
+    if (mode === 'rail') {
+      const on = settings.show_delproj_summary !== false;
+      const sumBtn = el('button', 'pw-details pw-sumtoggle', 'Σ Delproj');
+      sumBtn.type = 'button';
+      sumBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      sumBtn.title = on ? 'Dölj Delproj-sammanställningen' : 'Visa Delproj-sammanställningen';
+      sumBtn.addEventListener('click', () => {
+        const next = settings.show_delproj_summary === false;
+        settings.show_delproj_summary = next;
+        try { applyWideLayout(); } catch (e) { /* ignore */ }
+        // Stored so it sticks across postbacks and matches the options page;
+        // the storage listener re-applies in every frame.
+        try { chrome.storage.local.set({ show_delproj_summary: next }); } catch (e) { /* ignore */ }
+      });
+      hdr.appendChild(sumBtn);
     }
     const btn = el('button', 'pw-details', '');
     btn.type = 'button';
@@ -4282,7 +4300,10 @@
   }
 
   function wideStatusField() {
-    return Array.from(document.querySelectorAll('input.dlcEditor[name$="$Editor"]')).find((e) => {
+    // Once a week is saved as Klar, Agresso renders the field read-only and
+    // swaps its class to `dlcEditorReadOnly` (seen live on 202648), so match
+    // both, or the whole status group vanished exactly when it mattered.
+    return Array.from(document.querySelectorAll('input:is(.dlcEditor, .dlcEditorReadOnly)[name$="$Editor"]')).find((e) => {
       const xml = e.closest('td') && e.closest('td').querySelector('xml');
       return xml && /<descr>\s*(Utkast|Klar|Draft|Ready)\s*<\/descr>/i.test(xml.innerHTML);
     }) || null;
@@ -4373,6 +4394,11 @@
       seg.setAttribute('aria-label', 'Status');
       const curV = (readEditorSiblingEl(sf, 'RowValue') || {}).value || '';
       const locked = sf.disabled || sf.readOnly;
+      if (locked) {
+        seg.classList.add('pw-locked');
+        const cur = choices.find((c) => c.value === curV);
+        seg.title = `Status: ${cur ? cur.descr : sf.value} — låst av Agresso`;
+      }
       const confirmBtn = el('button', 'pw-confirm', '');
       confirmBtn.type = 'button';
       confirmBtn.hidden = true;

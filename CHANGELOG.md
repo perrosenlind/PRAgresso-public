@@ -4,6 +4,12 @@ All notable changes to **PRAgresso** are logged here.
 
 Versioning follows SemVer: patch (third digit) = bug fix, minor (second) = new feature, major (first) = breaking change.
 
+## 1.11.1 — 2026-11-30
+
+### Fixed
+- **Widescreen A's Delproj chips can be hidden.** The chips above Tidtransaktion ignored *Show Delproj summary panel*, so unticking it changed nothing in layout A. They now follow that setting, and the header has a **Σ Delproj** button that switches it in place (stored, so it sticks across postbacks and matches the options page).
+- **The status stays visible after saving as Klar.** Once a week is saved as Klar, Agresso makes the status field read-only and swaps its class from `dlcEditor` to `dlcEditorReadOnly` (seen live on 202648). The header only looked for `dlcEditor`, so the whole Utkast / Klar group, and with it any sign of the status, disappeared. It now finds the field either way. A locked status shows the current choice at full strength with a 🔒 and the tooltip *Status: Klar — låst av Agresso*; the other choices stay greyed out, because Agresso does not allow the change.
+
 ## 1.11.0 — 2026-11-09
 
 ### Added

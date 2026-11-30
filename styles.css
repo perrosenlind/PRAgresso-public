@@ -1146,6 +1146,8 @@ html[data-agresso-theme="advania"] #pragresso-wide-chips { --p-accent: #a10063; 
     min-height: 32px; padding: 0 12px; border-radius: 6px; cursor: pointer;
     background: transparent; color: var(--p-fg); border: 1px solid var(--p-border); font: inherit;
 }
+#pragresso-wide-header .pw-sumtoggle { flex-shrink: 0; white-space: nowrap; color: var(--p-muted); }
+#pragresso-wide-header .pw-sumtoggle[aria-pressed="true"] { color: var(--p-accent); border-color: var(--p-accent); font-weight: 600; }
 #pragresso-wide-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 #pragresso-wide-chips:empty { display: none; }
 #pragresso-wide-chips .pw-chipcard {
@@ -1189,6 +1191,10 @@ html[data-pragresso-wide-pref="rail"] #pragresso-wide-aside #pragresso-library-p
     background: var(--p-accent-fill) !important; color: var(--p-accent-ink) !important; font-weight: 600 !important;
 }
 :is(#pragresso-wide-header, #pragresso-library-panel) .pw-seg button:disabled { opacity: 0.5; cursor: default; }
+/* A locked status (week saved as Klar) still has to be readable: keep the
+   current choice at full strength and mark it with a padlock. */
+#pragresso-wide-header .pw-seg.pw-locked button[aria-pressed="true"] { opacity: 1; }
+#pragresso-wide-header .pw-seg.pw-locked button[aria-pressed="true"]::after { content: " 🔒"; font-size: 0.85em; }
 #pragresso-wide-header.pw-busy { opacity: 0.6; pointer-events: none; }
 /* Unsaved edits when changing week (cells.js renderNavGuard). */
 #pragresso-wide-header .pw-guard { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
